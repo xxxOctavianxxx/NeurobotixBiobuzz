@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.Gamepad;
 
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.config.RobotConfig;
@@ -25,31 +26,12 @@ import org.firstinspires.ftc.teamcode.subsystems.Intake;
  */
 @com.qualcomm.robotcore.eventloop.opmode.TeleOp(name = "TeleOp BIOBUZZ", group = "TeleOp")
 public class TeleOpBiobuzz extends LinearOpMode {
-    private static class RisingEdge {
-        private boolean last = false;
-        boolean pressed(boolean now) {
-            boolean result = now && !last;
-            last = now;
-            return result;
-        }
-    }
 
     @Override
     public void runOpMode() {
         Robot robot = new Robot(hardwareMap);
 
-        RisingEdge sqEdge        = new RisingEdge();
-        RisingEdge ciEdge        = new RisingEdge();
-        RisingEdge triEdge       = new RisingEdge();
-        RisingEdge r1Edge        = new RisingEdge();
-        RisingEdge l1Edge        = new RisingEdge();
-        RisingEdge shareEdge     = new RisingEdge();
-        RisingEdge optionsEdge   = new RisingEdge();
-        RisingEdge dpadUpEdge    = new RisingEdge();
-        RisingEdge dpadDownEdge  = new RisingEdge();
-        RisingEdge dpadRightEdge = new RisingEdge();
-        RisingEdge dpadLeftEdge  = new RisingEdge();
-
+        Gamepad g1 = gamepad1;
         int target = 0;                 // 0 = tinta 1 (patrat), 1 = tinta 2 (cerc)
         boolean aimLatched = false;
         boolean fieldCentric = true;    // implicit Field-Centric
@@ -80,17 +62,17 @@ public class TeleOpBiobuzz extends LinearOpMode {
             boolean r2    = gamepad1.right_trigger > 0.05;
 
             // ---------- switch Field-Centric / Robot-Centric (SHARE) ----------
-            if (shareEdge.pressed(gamepad1.share)) {
+            if (g1.shareWasPressed()) {
                 fieldCentric = !fieldCentric;
                 gamepad1.rumbleBlips(fieldCentric ? 2 : 1);
             }
             // ---------- reset directie "inainte" pt Field-Centric (OPTIONS) ----------
-            if (optionsEdge.pressed(gamepad1.options) && robot.localizer.isAvailable()) {
+            if (g1.optionsWasPressed() && robot.localizer.isAvailable()) {
                 fieldZeroDeg = robot.localizer.heading();
                 gamepad1.rumbleBlips(1);
             }
             // ---------- toggle Slow Mode 40% (L1) ----------
-            if (l1Edge.pressed(l1)) {
+            if (g1.leftBumperWasPressed()) {
                 slowMode = !slowMode;
                 gamepad1.rumbleBlips(slowMode ? 1 : 2);
             }
@@ -106,18 +88,18 @@ public class TeleOpBiobuzz extends LinearOpMode {
             robot.setAssistRequested(r2 && !eject);
 
             // ---------- rampa (triunghi) ----------
-            if (triEdge.pressed(tri)) robot.ramp.toggle();
+            if (g1.triangleWasPressed()) robot.ramp.toggle();
 
             // ---------- reglaj viteza flywheel (D-pad) ----------
-            if (dpadUpEdge.pressed(gamepad1.dpad_up))       robot.shot.adjustVelocityOffset(100.0);
-            if (dpadDownEdge.pressed(gamepad1.dpad_down))   robot.shot.adjustVelocityOffset(-100.0);
-            if (dpadRightEdge.pressed(gamepad1.dpad_right)) robot.shot.adjustVelocityOffset(25.0);
-            if (dpadLeftEdge.pressed(gamepad1.dpad_left))   robot.shot.adjustVelocityOffset(-25.0);
+            if (g1.dpadUpWasPressed())       robot.shot.adjustVelocityOffset(100.0);
+            if (g1.dpadDownWasPressed())   robot.shot.adjustVelocityOffset(-100.0);
+            if (g1.dpadRightWasPressed()) robot.shot.adjustVelocityOffset(25.0);
+            if (g1.dpadLeftWasPressed())   robot.shot.adjustVelocityOffset(-25.0);
 
             // ---------- tinta (patrat = 1, cerc = 2, toggle) ----------
             int pick = -1;
-            if (sqEdge.pressed(sq)) pick = 0;
-            if (ciEdge.pressed(ci)) pick = 1;
+            if (g1.squareWasPressed()) pick = 0;
+            if (g1.circleWasPressed()) pick = 1;
             if (pick >= 0) {
                 if (aimLatched && target == pick) {
                     aimLatched = false;                     // apasat din nou = oprit
@@ -132,7 +114,7 @@ public class TeleOpBiobuzz extends LinearOpMode {
             robot.shot.setPreSpin(aimLatched);              // flywheel pornit cat tinta e blocata
 
             // ---------- tragere (R1) ----------
-            if (r1Edge.pressed(r1)) {
+            if (g1.rightBumperWasPressed()) {
                 if (robot.shot.isActive()) robot.shot.cancel();
                 else robot.shot.request();
             }
