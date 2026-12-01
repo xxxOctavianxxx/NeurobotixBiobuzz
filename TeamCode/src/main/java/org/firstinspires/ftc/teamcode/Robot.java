@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.control.DriveController;
 import org.firstinspires.ftc.teamcode.control.ShotController;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.subsystems.FlowerRamp;
@@ -21,19 +23,21 @@ public class Robot {
     public final FlowerRamp ramp;
     public final Stopper stopper;
     public final ShotController shot;
+    public final DriveController driver;
 
     private boolean assistRequested = false;   // transfer spre tureta cat e tinut R2
     private boolean gateOpenRequested = false; // gate deschis din TeleOp (patrat / cerc)
 
-    public Robot(HardwareMap hw) {
+    public Robot(HardwareMap hw, Telemetry telemetry) {
         localizer  = new Localizer(hw);
-        drivetrain = new Drivetrain(hw);
+        drivetrain = new Drivetrain(hw, telemetry);
         intake     = new Intake(hw);
         transfer   = new Transfer(hw);
         flywheel   = new Flywheel(hw);
         ramp       = new FlowerRamp(hw);
         stopper    = new Stopper(hw);
         shot       = new ShotController(localizer, flywheel, transfer, ramp);
+        driver     = new DriveController(drivetrain, localizer, telemetry);
     }
 
     /** Apeleaza din TeleOp inainte de update(). true = transferul duce bilele spre tureta. */

@@ -39,7 +39,7 @@ public class AutoBiobuzz extends LinearOpMode {
 
     @Override
     public void runOpMode() {
-        robot = new Robot(hardwareMap);
+        robot = new Robot(hardwareMap, telemetry);
 
         while (opModeInInit()) {
             robot.localizer.update();

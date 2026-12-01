@@ -43,7 +43,20 @@ public final class RobotConfig {
     // Field-centric: ce unghi al terenului inseamna "stick stanga in sus"
     // 0 = spre dreapta (+X), 90 = spre sus (+Y), 180 = spre stupuri (-X), -90 = spre jos (-Y)
     public static final double  FIELD_CENTRIC_ZERO_DEG = 0.0;
-
+    public static final double SLOW_MODE_POWER = 0.4;
+    public static final double NORMAL_POWER = 1.0;
+    public enum DRIVE_MODE
+    {
+        ROBOT_CENTRIC,
+        FIELD_CENTRIC
+    }
+    public static final DRIVE_MODE DEFAULT_DRIVE_MODE = DRIVE_MODE.FIELD_CENTRIC;
+    public enum DRIVE_SPEED_LEVEL
+    {
+        NORMAL,
+        SLOW_MODE
+    }
+    public static final DRIVE_SPEED_LEVEL DEFAULT_SPEED_LEVEL = DRIVE_SPEED_LEVEL.NORMAL;
     // =====================================================================
     // el pinpoint (offset-uri in mm fata de centrul robotului: stanga = +X, fata = +Y)
     // =====================================================================

@@ -4,13 +4,14 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.config.RobotConfig;
 
 /** Șasiu Mecanum. drive(): forward + = înainte, strafe + = dreapta, turn + = sens orar. */
 public class Drivetrain {
     private final DcMotorEx lf, rf, lb, rb;
-
-    public Drivetrain(HardwareMap hw) {
+    private final Telemetry telemetry;
+    public Drivetrain(HardwareMap hw, Telemetry telemetry) {
         lf = hw.get(DcMotorEx.class, RobotConfig.LEFT_FRONT);
         rf = hw.get(DcMotorEx.class, RobotConfig.RIGHT_FRONT);
         lb = hw.get(DcMotorEx.class, RobotConfig.LEFT_BACK);
@@ -23,8 +24,9 @@ public class Drivetrain {
 
         for (DcMotorEx m : new DcMotorEx[]{lf, rf, lb, rb}) {
             m.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-            m.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+            m.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         }
+        this.telemetry = telemetry;
     }
 
     public void drive(double forward, double strafe, double turn) {
@@ -52,5 +54,12 @@ public class Drivetrain {
         }
     }
 
+    public void addTelemetry()
+    {
+        telemetry.addData("frontLeft", lf.getVelocity());
+        telemetry.addData("backLeft", lb.getVelocity());
+        telemetry.addData("frontRight", rf.getVelocity());
+        telemetry.addData("backRight", rb.getVelocity());
+    }
     public void stop() { drive(0, 0, 0); }
 }

@@ -27,54 +27,47 @@ import org.firstinspires.ftc.teamcode.subsystems.Intake;
 @com.qualcomm.robotcore.eventloop.opmode.TeleOp(name = "TeleOp BIOBUZZ", group = "TeleOp")
 public class TeleOpBiobuzz extends LinearOpMode {
 
+    private Robot robot;
+    private Gamepad g1;
+    private int target = 0;                 // 0 = tinta 1 (patrat), 1 = tinta 2 (cerc)
+    private boolean aimLatched = false;
     @Override
     public void runOpMode() {
-        Robot robot = new Robot(hardwareMap);
-
-        Gamepad g1 = gamepad1;
-        int target = 0;                 // 0 = tinta 1 (patrat), 1 = tinta 2 (cerc)
-        boolean aimLatched = false;
-        boolean fieldCentric = true;    // implicit Field-Centric
-        boolean slowMode = false;       // L1 toggle: true = 40% viteza
-        double fieldZeroDeg = RobotConfig.FIELD_CENTRIC_ZERO_DEG;
+        robot = new Robot(hardwareMap, telemetry);
+        g1 = gamepad1;
 
         robot.shot.setTarget(RobotConfig.TARGET_X[target], RobotConfig.TARGET_Y[target]);
 
         while (opModeInInit()) {
+            addInitTelemetry();
             robot.localizer.update();
-            telemetry.addData("Pinpoint", robot.localizer.status());
-            if (robot.localizer.isAvailable()) {
-                telemetry.addData("Poziție start", "X:%.1f in  Y:%.1f in  H:%.1f°",
-                        robot.localizer.x(), robot.localizer.y(), robot.localizer.heading());
-            }
-            telemetry.update();
         }
         if (isStopRequested()) return;
 
         while (opModeIsActive()) {
-            boolean sq    = gamepad1.square;
-            boolean ci    = gamepad1.circle;
-            boolean tri   = gamepad1.triangle;
+            boolean sq = gamepad1.square;
+            boolean ci = gamepad1.circle;
+            boolean tri = gamepad1.triangle;
             boolean eject = gamepad1.cross;              // X = evacuare intake
-            boolean r1    = gamepad1.right_bumper;
-            boolean l1    = gamepad1.left_bumper;
-            boolean l2    = gamepad1.left_trigger > 0.05;
-            boolean r2    = gamepad1.right_trigger > 0.05;
+            boolean r1 = gamepad1.right_bumper;
+            boolean l1 = gamepad1.left_bumper;
+            boolean l2 = gamepad1.left_trigger > 0.05;
+            boolean r2 = gamepad1.right_trigger > 0.05;
 
             // ---------- switch Field-Centric / Robot-Centric (SHARE) ----------
             if (g1.shareWasPressed()) {
-                fieldCentric = !fieldCentric;
-                gamepad1.rumbleBlips(fieldCentric ? 2 : 1);
+                robot.driver.switchDriveMode();
+                g1.rumbleBlips(robot.driver.isFieldCentric() ? 2 : 1);
             }
             // ---------- reset directie "inainte" pt Field-Centric (OPTIONS) ----------
             if (g1.optionsWasPressed() && robot.localizer.isAvailable()) {
-                fieldZeroDeg = robot.localizer.heading();
-                gamepad1.rumbleBlips(1);
+                robot.driver.resetFieldCentricZeroHeading();
+                g1.rumbleBlips(1);
             }
             // ---------- toggle Slow Mode 40% (L1) ----------
             if (g1.leftBumperWasPressed()) {
-                slowMode = !slowMode;
-                gamepad1.rumbleBlips(slowMode ? 1 : 2);
+                robot.driver.switchSpeedLevel();
+                g1.rumbleBlips(robot.driver.isInSlowMode() ? 1 : 2);
             }
 
             // ---------- EVACUARE (X) / INTAKE (L2) / TRANSFER spre tureta (R2) ----------
@@ -91,10 +84,10 @@ public class TeleOpBiobuzz extends LinearOpMode {
             if (g1.triangleWasPressed()) robot.ramp.toggle();
 
             // ---------- reglaj viteza flywheel (D-pad) ----------
-            if (g1.dpadUpWasPressed())       robot.shot.adjustVelocityOffset(100.0);
-            if (g1.dpadDownWasPressed())   robot.shot.adjustVelocityOffset(-100.0);
+            if (g1.dpadUpWasPressed()) robot.shot.adjustVelocityOffset(100.0);
+            if (g1.dpadDownWasPressed()) robot.shot.adjustVelocityOffset(-100.0);
             if (g1.dpadRightWasPressed()) robot.shot.adjustVelocityOffset(25.0);
-            if (g1.dpadLeftWasPressed())   robot.shot.adjustVelocityOffset(-25.0);
+            if (g1.dpadLeftWasPressed()) robot.shot.adjustVelocityOffset(-25.0);
 
             // ---------- tinta (patrat = 1, cerc = 2, toggle) ----------
             int pick = -1;
@@ -123,59 +116,56 @@ public class TeleOpBiobuzz extends LinearOpMode {
             robot.update();
 
             // ---------- DRIVE (Field-Centric sau Robot-Centric) ----------
-            double driveScale = slowMode ? 0.4 : 1.0;
-            double inputFwd   = -gamepad1.left_stick_y  * driveScale;   // inainte = stick in sus
-            double inputRight =  gamepad1.left_stick_x  * driveScale;   // dreapta = stick in dreapta
-            double turn       =  gamepad1.right_stick_x * driveScale;
+            if (robot.shot.controllingTurn() && Math.abs(g1.right_stick_x) < 0.05 /* small cutoff for turn overwriting */)
+                robot.driver.update(-g1.left_stick_y, g1.left_stick_x, robot.shot.turnPower(), true);
+            else
+                robot.driver.update(-g1.left_stick_y, 0.0, 0.0, false);
 
-            double forward = inputFwd;
-            double strafe  = inputRight;
-            boolean usingFieldCentric = fieldCentric && robot.localizer.isAvailable();
-            if (usingFieldCentric) {
-                double hRad = Math.toRadians(robot.localizer.heading() - fieldZeroDeg);
-                double cosH = Math.cos(hRad);
-                double sinH = Math.sin(hRad);
-                forward = inputFwd * cosH - inputRight * sinH;
-                strafe  = inputFwd * sinH + inputRight * cosH;
-            }
-
-            if (robot.shot.controllingTurn() && Math.abs(gamepad1.right_stick_x) < 0.05) {
-                turn = robot.shot.turnPower();
-            }
-            robot.drivetrain.drive(forward, strafe, turn);
-
-            // ---------- tele ----------
-            if (!robot.localizer.isAvailable()) {
-                telemetry.addLine("! Pinpoint lipsă - Robot-Centric, fără auto-aim");
-            }
-            if (!RobotConfig.SHOT_TABLE_CALIBRATED) {
-                telemetry.addLine("! ShotTable NEMĂSURAT - valori de umplutură");
-            }
-
-            telemetry.addData("Drive (SHARE)", usingFieldCentric ? "FIELD-CENTRIC" : "ROBOT-CENTRIC");
-            telemetry.addData("Viteză (L1)", slowMode ? "SLOW (40%)" : "NORMAL (100%)");
-            telemetry.addData("--- TRAGERE (R1) ---", "");
-            telemetry.addData("Stare", robot.shot.state());
-            telemetry.addData("Țintă", "#%d   distanță %.1f in   eroare unghi %.1f°",
-                    target + 1, robot.shot.distance(), robot.shot.aimError());
-            telemetry.addData("Gata?", "aim:%s  flywheel:%s",
-                    robot.shot.isAimed() ? "DA" : "nu",
-                    robot.shot.flywheelReady() ? "DA" : "nu");
-            telemetry.addData("Ultimul rezultat", robot.shot.lastResult());
-            telemetry.addData("Tinta blocata", aimLatched ? "DA" : "nu");
-            telemetry.addData("CMD fwd strafe turn", "%.2f %.2f %.2f", forward, strafe, turn);
-            telemetry.addData("--- SISTEME ---", "");
-            telemetry.addData("Intake", robot.intake.state());
-            telemetry.addData("Transfer", robot.transfer.state());
-            telemetry.addData("Rampă (Triunghi)", "%s (%.2f)", robot.ramp.state(), robot.ramp.position());
-            telemetry.addData("Flywheel", "%s   țintă %.0f (offset %+.0f)   reală %.0f ticks/s",
-                    robot.flywheel.state(), robot.shot.targetVelocity(), robot.shot.velocityOffset(), robot.flywheel.velocity());
-
-            if (robot.localizer.isAvailable()) {
-                telemetry.addData("Poziție", "X:%.1f in  Y:%.1f in  H:%.1f°",
-                        robot.localizer.x(), robot.localizer.y(), robot.localizer.heading());
-            }
-            telemetry.update();
+            addActiveTelemetry();
         }
+    }
+
+    private void addInitTelemetry()
+    {
+        telemetry.addData("Pinpoint", robot.localizer.status());
+        if (robot.localizer.isAvailable()) {
+            telemetry.addData("Poziție start", "X:%.1f in  Y:%.1f in  H:%.1f°",
+                    robot.localizer.x(), robot.localizer.y(), robot.localizer.heading());
+        }
+        telemetry.update();
+    }
+
+    private void addActiveTelemetry()
+    {
+        if (!robot.localizer.isAvailable()) {
+            telemetry.addLine("! Pinpoint lipsă - Robot-Centric, fără auto-aim");
+        }
+        if (!RobotConfig.SHOT_TABLE_CALIBRATED) {
+            telemetry.addLine("! ShotTable NEMĂSURAT - valori de umplutură");
+        }
+
+        robot.driver.addTelemetry();
+
+        telemetry.addData("--- TRAGERE (R1) ---", "");
+        telemetry.addData("Stare", robot.shot.state());
+        telemetry.addData("Țintă", "#%d   distanță %.1f in   eroare unghi %.1f°",
+                target + 1, robot.shot.distance(), robot.shot.aimError());
+        telemetry.addData("Gata?", "aim:%s  flywheel:%s",
+                robot.shot.isAimed() ? "DA" : "nu",
+                robot.shot.flywheelReady() ? "DA" : "nu");
+        telemetry.addData("Ultimul rezultat", robot.shot.lastResult());
+        telemetry.addData("Tinta blocata", aimLatched ? "DA" : "nu");
+        telemetry.addData("--- SISTEME ---", "");
+        telemetry.addData("Intake", robot.intake.state());
+        telemetry.addData("Transfer", robot.transfer.state());
+        telemetry.addData("Rampă (Triunghi)", "%s (%.2f)", robot.ramp.state(), robot.ramp.position());
+        telemetry.addData("Flywheel", "%s   țintă %.0f (offset %+.0f)   reală %.0f ticks/s",
+                robot.flywheel.state(), robot.shot.targetVelocity(), robot.shot.velocityOffset(), robot.flywheel.velocity());
+
+        if (robot.localizer.isAvailable()) {
+            telemetry.addData("Poziție", "X:%.1f in  Y:%.1f in  H:%.1f°",
+                    robot.localizer.x(), robot.localizer.y(), robot.localizer.heading());
+        }
+        telemetry.update();
     }
 }
