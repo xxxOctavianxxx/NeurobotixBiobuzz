@@ -106,7 +106,7 @@ public final class RobotConfig {
     // STOPPER (servo care opreste bilele spre tureta)
     // =====================================================================
     public static final boolean STOPPER_REVERSED   = false;
-    public static final double  STOPPER_CLOSED_POS = 0.860;   // blochează
+    public static final double  STOPPER_CLOSED_POS = 0.825;   // blochează
     public static final double  STOPPER_OPEN_POS   = 0.460;   // lasă să treacă, spre spate
 
     // =====================================================================
@@ -137,7 +137,7 @@ public final class RobotConfig {
     // RAMPA DE LA FLOARE
     // =====================================================================
     public static final boolean RAMP_REVERSED          = false;
-    public static final double  RAMP_STOWED_POS        = 0.0;  // ridicat
+    public static final double  RAMP_STOWED_POS        = 0.1;  // ridicat
     public static final double  RAMP_DEPLOYED_POS      = 0.5;  // sub bile
     public static final double  RAMP_SPEED_PER_SECOND  = 2.0;
     public static final boolean RAMP_STOW_ON_SHOT      = false; // ridica la tragere
@@ -152,15 +152,48 @@ public final class RobotConfig {
     public static final boolean SHOT_TABLE_CALIBRATED  = true;
 
     // =====================================================================
-    // AUTONOMIE (INCH — remasoara punctele fata de noua origine din stanga-jos!)
+    // AUTONOMIE (INCH, acelasi sistem ca TARGET_X/Y si PoseReader:
+    // originea = marginea parcarii albastre dinspre peretele de jos, axele ca in diagrama:
+    //   +X = dreapta, +Y = sus, heading 0 = spre dreapta, 90 = sus, -90 = jos)
+    // Terenul e simetric prin rotatie => ACELEASI valori merg si la ROSU, daca robotul
+    // porneste din pozitia simetrica (rotita 180 grade fata de centrul terenului).
     // =====================================================================
-    public static final double AUTO_SCORE_X = 50.0, AUTO_SCORE_Y = 24.0, AUTO_SCORE_H = 0.0;
-    public static final double AUTO_FLOWER_APPROACH_X = 82.0, AUTO_FLOWER_APPROACH_Y = 12.0, AUTO_FLOWER_APPROACH_H = 90.0;
-    public static final double AUTO_FLOWER_COLLECT_X  = 83.0, AUTO_FLOWER_COLLECT_Y  = 28.0, AUTO_FLOWER_COLLECT_H  = 90.0;
-    public static final int     AUTO_TARGET_INDEX     = 0;      // care hive
-    public static final boolean AUTO_SHOOT_COLLECTED  = true;   // go back
-    public static final double  AUTO_INTAKE_EXTRA_SECONDS = 1.0;
-    public static final double  AUTO_MOVE_TIMEOUT_SECONDS = 5.0;
+    public static final int     AUTO_TARGET_INDEX = 1;          // 1 = cosul de SUS albastru (cerc)
+
+    // Pozitia de start a autonomiei (se aplica in Pinpoint la INIT).
+    // Intake-ul lipit de peretele de sus => robotul priveste in SUS = heading 90,
+    // iar tureta (spatele) priveste in jos, direct spre cosul de sus. Preload-ul se trage de aici, fara rotire.
+    public static final double AUTO_START_X = -61.7, AUTO_START_Y = 100.4, AUTO_START_H = 90.0;
+
+    // Floarea de langa peretele din dreapta. Robotul vine cu FATA (intake) spre perete.
+    public static final double AUTO_FLOWER_APPROACH_X = -32.0, AUTO_FLOWER_APPROACH_Y =70.0, AUTO_FLOWER_APPROACH_H = 0.0;
+    public static final double AUTO_FLOWER_COLLECT_X  = -17.5, AUTO_FLOWER_COLLECT_Y  = 71.0, AUTO_FLOWER_COLLECT_H  = 0.0;
+
+    // Wiggle in floare (rotiri scurte stanga-dreapta, cu o mica impingere in fata), ca sa intre bilele
+    public static final double AUTO_WIGGLE_SECONDS = 3;   // cat dureaza tot wiggle-ul
+    public static final double AUTO_WIGGLE_PERIOD  = 0.25;  // cat tine o rotire intr-o parte
+    public static final double AUTO_WIGGLE_TURN    = 0.25;  // putere rotire
+    public static final double AUTO_WIGGLE_PUSH    = 0.25;  // putere spre floare in timpul wiggle-ului
+
+    // Intrarea in floare: mai tare, ca sa deplaseze bilele
+    public static final double AUTO_COLLECT_POWER           = 0.2;   // pana la punctul COLLECT (inainte era COLLECT_POWER = 0.2)
+    public static final double AUTO_COLLECT_TIMEOUT_SECONDS = 5.0;   // daca se blocheaza in floare, nu mai asteapta
+    public static final double AUTO_RAM_POWER               = 0.5;   // impingere in fata, fara controler, dupa ce ajunge
+    public static final double AUTO_RAM_SECONDS             = 0.4;
+
+    // Tragere in autonomie
+    public static final double  AUTO_PREPARE_SECONDS      = 3.0;   // asteapta flywheel-ul sa ajunga la viteza; dupa atat trage oricum
+    public static final double  AUTO_FEED_SECONDS         = 4.0;   // cat merge transferul ca sa duca toate cele 4 bile la flywheel
+    public static final boolean AUTO_INTAKE_WHILE_FEEDING = true;  // intake-ul impinge si el ultima bila spre transfer
+
+    // Parcare (rampa sus). Heading 90 = intake-ul in sus, tureta in jos (la fel ca la start)
+    public static final double AUTO_PARK_X = -10.0, AUTO_PARK_Y = 16.0, AUTO_PARK_H = 90.0;
+
+    public static final boolean AUTO_SHOOT_COLLECTED       = false; // true = trage si bilele colectate, din parcare
+    public static final boolean AUTO_TRANSFER_ON_COLLECT   = true;  // transferul impinge bilele spre stopper cat colecteaza (ca R2)
+    public static final double  AUTO_RAMP_TIMEOUT_SECONDS  = 1.0;   // asteptare max. sa coboare rampa
+    public static final double  AUTO_MOVE_TIMEOUT_SECONDS  = 5.0;
+    public static final double  AUTO_PARK_BY_SECONDS       = 22.0;  // dupa atatea secunde lasa tot si mergi la parcare
 
     // Controlerul de pozitie (in INCH)
     public static final double KP_DRIVE        = 0.08;  // rescalat pt inch (0.05 in cm ~= 0.12 in inch)
