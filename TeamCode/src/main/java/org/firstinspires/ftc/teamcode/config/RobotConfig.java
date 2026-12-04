@@ -27,6 +27,8 @@ public final class RobotConfig {
     public static final String FLOWER_RAMP = "flowerRamp";
     public static final String STOPPER     = "stopper";
     public static final String PINPOINT    = "pinpoint";
+    public static final String  FLOWER_RAMP_2   = "flowerRamp2";   // numele din configuratia hub-ului
+    public static final boolean RAMP2_REVERSED  = true;            // al doilea e montat in oglinda
 
     // =====================================================================
     // DRIVE (valori verificate pe robot)
@@ -42,49 +44,39 @@ public final class RobotConfig {
     public static final double  RIGHT_TRIM = 1.0;
     // Field-centric: ce unghi al terenului inseamna "stick stanga in sus"
     // 0 = spre dreapta (+X), 90 = spre sus (+Y), 180 = spre stupuri (-X), -90 = spre jos (-Y)
-    public static final double  FIELD_CENTRIC_ZERO_DEG = 0.0;
+    public static final double FIELD_CENTRIC_ZERO_DEG = 180.0;   // era 0.0
 
     // =====================================================================
     // el pinpoint (offset-uri in mm fata de centrul robotului: stanga = +X, fata = +Y)
     // =====================================================================
-    public static final double POD_X_OFFSET_MM = 0;
-    public static final double POD_Y_OFFSET_MM = 0;
-    public static final boolean POD_X_REVERSED  = true;    // la test, X mergea negativ inainte
-    public static final boolean POD_Y_REVERSED  = false;
+    public static final double POD_X_OFFSET_MM = -53.0;   // era 53.0
+    public static final double POD_Y_OFFSET_MM = 56.0;    // era -56.0
+    public static final boolean POD_X_REVERSED = false;   // era true
+    public static final boolean POD_Y_REVERSED = true;    // era false
 
     // =====================================================================
     // TEREN & ZONE (INCH) — origine (0, 0) in coltul din STANGA-JOS
     // =====================================================================
-    public static final double FIELD_WIDTH_IN  = 115.67;   // 2938 mm
-    public static final double FIELD_HEIGHT_IN = 92.72;    // 2355 mm
 
-    // Parcarea ALBASTRA (dreapta-jos: 590 x 590 mm)
-    public static final double BLUE_PARK_X_MIN_IN    = 92.44;   // 2348 mm
-    public static final double BLUE_PARK_X_MAX_IN    = 115.67;  // 2938 mm
-    public static final double BLUE_PARK_Y_MIN_IN    = 0.0;     // 0 mm
-    public static final double BLUE_PARK_Y_MAX_IN    = 23.23;   // 590 mm
-    public static final double BLUE_PARK_CENTER_X_IN = 104.06;  // 2643 mm
-    public static final double BLUE_PARK_CENTER_Y_IN = 11.61;   // 295 mm
 
-    // Parcarea ROSIE (dreapta-sus: X 92.44..115.67, Y 69.49..92.72, centru 104.06, 81.10)
+    // Parcarea albastră (dreapta-jos), ~ 18 x 18 in în diagramă, de verificat
+// Start: centrul robotului lipit de peretele din dreapta
+// Pozitia de start (parcarea albastra), in sistemul TAU de coordonate (zero-ul tau din PoseReader)
+    // Start = parcarea albastra
+    public static final double START_X_IN        = 0.0;
+    public static final double START_Y_IN        = 0.0;
+    public static final double START_HEADING_DEG = 180.0;
 
-    // Pozitia de start (centrul parcarii albastre)
-    public static final double START_X_IN        = BLUE_PARK_CENTER_X_IN; // 104.06 in
-    public static final double START_Y_IN        = BLUE_PARK_CENTER_Y_IN; // 11.61 in
-    public static final double START_HEADING_DEG = 0.0;                   // 0 = orientat spre +X (dreapta)
+    // Stupuri (coșurile albastre): index 0 = coș 1 (pătrat), index 1 = coș 2 (cerc)
+    public static final double[] TARGET_X = { -50.0, -60.0 };
+    public static final double[] TARGET_Y = {  30.0,  52.0 };
 
-    // =====================================================================
-    // Stupuri (INCH, relativ la coltul din stanga-jos).
-    // Index 0 = stupul de jos (patrat), Index 1 = stupul de sus (cerc).
-    // =====================================================================
-    public static final double[] TARGET_X = { 5.81,  5.81  };   // 147.5 mm (centrul stupului)
-    public static final double[] TARGET_Y = { 24.33, 67.83 };   // jos = 618 mm, sus = 1723 mm
 
     // =====================================================================
     // AUTO-AIM
     // =====================================================================
     // 0 = fata, 180 = spate, 90 = st, -90 = dr
-    public static final double SHOOTER_ANGLE_OFFSET_DEG = 0.0;
+    public static final double SHOOTER_ANGLE_OFFSET_DEG = 180.0;   // era 0.0
     public static final double KD_AIM = 0.01;   // amortizare, creste daca depaseste tinta
     public static final double KP_AIM = 0.02;
     public static final double MIN_AIM_POWER       = 0.12;
@@ -98,7 +90,7 @@ public final class RobotConfig {
     // =====================================================================
     // INTAKE
     // =====================================================================
-    public static final boolean INTAKE_REVERSED  = false;
+    public static final boolean INTAKE_REVERSED  = true;
     public static final double  INTAKE_IN_POWER  = 1.0;
     public static final double  INTAKE_OUT_POWER = -1.0;
 
@@ -114,8 +106,8 @@ public final class RobotConfig {
     // STOPPER (servo care opreste bilele spre tureta)
     // =====================================================================
     public static final boolean STOPPER_REVERSED   = false;
-    public static final double  STOPPER_CLOSED_POS = 0.0;   // REGLEAZA: blocheaza
-    public static final double  STOPPER_OPEN_POS   = 0.5;   // REGLEAZA: lasa sa treaca
+    public static final double  STOPPER_CLOSED_POS = 0.860;   // blochează
+    public static final double  STOPPER_OPEN_POS   = 0.460;   // lasă să treacă, spre spate
 
     // =====================================================================
     // FLYWHEEL (control pe viteza, PID + feedforward)
@@ -157,7 +149,7 @@ public final class RobotConfig {
     public static final double FEED_SECONDS            = 1.5;  // el feedo transfer
     public static final double RECOVER_SECONDS         = 0.3;
     // true dupa ce fac tabelul
-    public static final boolean SHOT_TABLE_CALIBRATED  = false;
+    public static final boolean SHOT_TABLE_CALIBRATED  = true;
 
     // =====================================================================
     // AUTONOMIE (INCH — remasoara punctele fata de noua origine din stanga-jos!)

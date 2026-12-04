@@ -15,10 +15,15 @@ public class FlowerRamp {
     private double position = RobotConfig.RAMP_STOWED_POS;
     private final ElapsedTime dt = new ElapsedTime();
 
+    private final Servo servo2;
+
     public FlowerRamp(HardwareMap hw) {
         servo = hw.get(Servo.class, RobotConfig.FLOWER_RAMP);
+        servo2 = hw.get(Servo.class, RobotConfig.FLOWER_RAMP_2);
         if (RobotConfig.RAMP_REVERSED) servo.setDirection(Servo.Direction.REVERSE);
+        if (RobotConfig.RAMP2_REVERSED) servo2.setDirection(Servo.Direction.REVERSE);
         servo.setPosition(position);
+        servo2.setPosition(position);
         dt.reset();
     }
 
@@ -53,5 +58,6 @@ public class FlowerRamp {
             if (position == RobotConfig.RAMP_STOWED_POS) state = State.STOWED;
         }
         servo.setPosition(position);
+        servo2.setPosition(position);
     }
 }

@@ -20,7 +20,12 @@ import org.firstinspires.ftc.teamcode.subsystems.Intake;
  */
 @com.qualcomm.robotcore.eventloop.opmode.Autonomous(name = "Auto BIOBUZZ", group = "Auto", preselectTeleOp = "TeleOp BIOBUZZ")
 public class AutoBiobuzz extends LinearOpMode {
-
+    // Punct de tragere: PROVIZORIU = startul (trage preload-ul fara sa se mute)
+    public static final double AUTO_SCORE_X = -15.0, AUTO_SCORE_Y = 145.0, AUTO_SCORE_H = 90.0;
+    // Floare 1 (perete spate)
+    public static final double AUTO_FLOWER_APPROACH_X = -22.58, AUTO_FLOWER_APPROACH_Y = 105.48, AUTO_FLOWER_APPROACH_H = 180.0;
+    public static final double AUTO_FLOWER_COLLECT_X  = -6.7,   AUTO_FLOWER_COLLECT_Y  = 105.0,  AUTO_FLOWER_COLLECT_H  = 180.0;
+    public static final int    AUTO_TARGET_INDEX = 0;   // coșul 1
     private enum Step {
         DRIVE_TO_SCORE, SHOOT_PRELOAD,
         DRIVE_TO_FLOWER, COLLECT, COLLECT_EXTRA,
