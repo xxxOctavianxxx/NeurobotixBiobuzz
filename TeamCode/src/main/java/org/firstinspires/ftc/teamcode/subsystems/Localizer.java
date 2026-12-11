@@ -1,5 +1,5 @@
 package org.firstinspires.ftc.teamcode.subsystems;
-
+import org.firstinspires.ftc.teamcode.PoseStorage;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
@@ -61,15 +61,13 @@ public class Localizer {
         if (pinpoint == null) return;
         pinpoint.update();
 
-        // Aplica pozitia de start din RobotConfig imediat ce IMU-ul termina calibrarea
+        // Prima data cand IMU-ul e gata: pozitia de la finalul autonomiei, daca exista, altfel START
         if (!startPoseApplied && pinpoint.getDeviceStatus() == GoBildaPinpointDriver.DeviceStatus.READY) {
-            pinpoint.setPosition(new Pose2D(
-                    DistanceUnit.INCH,
-                    RobotConfig.START_X_IN,
-                    RobotConfig.START_Y_IN,
-                    AngleUnit.DEGREES,
-                    RobotConfig.START_HEADING_DEG
-            ));
+            double[] p = PoseStorage.take();
+            if (p == null) {
+                p = new double[]{ RobotConfig.START_X_IN, RobotConfig.START_Y_IN, RobotConfig.START_HEADING_DEG };
+            }
+            pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, p[0], p[1], AngleUnit.DEGREES, p[2]));
             startPoseApplied = true;
             pinpoint.update();
         }

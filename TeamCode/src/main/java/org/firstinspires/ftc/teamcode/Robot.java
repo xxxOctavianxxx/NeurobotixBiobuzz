@@ -1,5 +1,5 @@
 package org.firstinspires.ftc.teamcode;
-
+import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.control.ShotController;
@@ -26,6 +26,9 @@ public class Robot {
     private boolean gateOpenRequested = false; // gate deschis din TeleOp (patrat / cerc)
 
     public Robot(HardwareMap hw) {
+        for (LynxModule hub : hw.getAll(LynxModule.class)) {
+            hub.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
+        }
         localizer  = new Localizer(hw);
         drivetrain = new Drivetrain(hw);
         intake     = new Intake(hw);

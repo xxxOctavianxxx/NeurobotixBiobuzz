@@ -16,10 +16,10 @@ public final class RobotConfig {
     // =====================================================================
     // decl hardware si config
     // =====================================================================
-    public static final String LEFT_FRONT  = "leftFront";
-    public static final String RIGHT_FRONT = "rightFront";
-    public static final String LEFT_BACK   = "leftBack";
-    public static final String RIGHT_BACK  = "rightBack";
+    public static final String LEFT_FRONT  = "frontLeft";
+    public static final String RIGHT_FRONT = "frontRight";
+    public static final String LEFT_BACK   = "backLeft";
+    public static final String RIGHT_BACK  = "backRight";
     public static final String INTAKE      = "intake";
     public static final String TRANSFER    = "turret";
     public static final String FLYWHEEL    = "flywheel";
@@ -66,6 +66,11 @@ public final class RobotConfig {
     public static final double START_X_IN        = 0.0;
     public static final double START_Y_IN        = 0.0;
     public static final double START_HEADING_DEG = 180.0;
+
+    // Coordonatele la care se reseteaza odometria cand apesi OPTIONS in TeleOp
+    public static final double RESET_X_IN        = -11.5;
+    public static final double RESET_Y_IN        = -25.0;
+    public static final double RESET_HEADING_DEG = 90.0;
 
     // Stupuri (coșurile albastre): index 0 = coș 1 (pătrat), index 1 = coș 2 (cerc)
     public static final double[] TARGET_X = { -50.0, -60.0 };
@@ -122,7 +127,7 @@ public final class RobotConfig {
     public static final double  FLYWHEEL_VELOCITY_TOLERANCE = 50.0;
     public static final double  FLYWHEEL_STABLE_SECONDS = 0.2;
     public static final double  FLYWHEEL_RETARGET_TOLERANCE = 50.0;
-
+    public static final double  FLYWHEEL_NOMINAL_VOLTAGE = 12.5;   // tensiunea la care s-a reglat FLYWHEEL_KF
     // =====================================================================
     // HOOD
     // =====================================================================

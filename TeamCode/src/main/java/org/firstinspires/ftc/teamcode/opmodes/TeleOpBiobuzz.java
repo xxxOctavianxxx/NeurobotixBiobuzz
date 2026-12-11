@@ -12,7 +12,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Intake;
  *
  -   Stick stanga    = deplasare   | Stick dreapta (stanga/dreapta) = rotatie
  -   SHARE           apasa       = switch Field-Centric / Robot-Centric
- -   OPTIONS         apasa       = seteaza directia curenta a robotului ca "inainte" pt Field-Centric
+ -   OPTIONS         apasa       = seteaza odometria la RESET_X/Y/HEADING din RobotConfig
  -   (patrat)        apasa       = tinta 1 (stup jos), auto-aim blocat (apasa din nou = oprit)
  -   (cerc)          apasa       = tinta 2 (stup sus), auto-aim blocat (apasa din nou = oprit)
  -   (triunghi)      apasa       = rampa floare: coboara / ridica
@@ -66,9 +66,10 @@ public class TeleOpBiobuzz extends LinearOpMode {
                 fieldCentric = !fieldCentric;
                 gamepad1.rumbleBlips(fieldCentric ? 2 : 1);
             }
-            // ---------- reset directie "inainte" pt Field-Centric (OPTIONS) ----------
-            if (g1.optionsWasPressed() && robot.localizer.isAvailable()) {
-                fieldZeroDeg = robot.localizer.heading();
+            // ---------- seteaza odometria la coordonatele RESET_* din RobotConfig (OPTIONS) ----------
+            if (g1.optionsWasPressed() && robot.localizer.isReady()) {
+                robot.localizer.setPose(RobotConfig.RESET_X_IN, RobotConfig.RESET_Y_IN,
+                        RobotConfig.RESET_HEADING_DEG);
                 gamepad1.rumbleBlips(1);
             }
             // ---------- toggle Slow Mode 40% (L1) ----------
@@ -130,7 +131,7 @@ public class TeleOpBiobuzz extends LinearOpMode {
 
             double forward = inputFwd;
             double strafe  = inputRight;
-            boolean usingFieldCentric = fieldCentric && robot.localizer.isAvailable();
+            boolean usingFieldCentric = fieldCentric && robot.localizer.isReady();
             if (usingFieldCentric) {
                 double hRad = Math.toRadians(robot.localizer.heading() - fieldZeroDeg);
                 double cosH = Math.cos(hRad);

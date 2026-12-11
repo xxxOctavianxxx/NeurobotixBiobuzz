@@ -46,6 +46,12 @@ public class ShotController {
     private boolean filterInit = false;
     private boolean turnActive = false;
 
+    // parametrii secventei curente (implicit cei din RobotConfig; Auto-ul ii suprascrie)
+    private double prepareSeconds = RobotConfig.PREPARE_TIMEOUT_SECONDS;
+    private double feedSeconds = RobotConfig.FEED_SECONDS;
+    private boolean feedOnTimeout = false;   // true = dupa prepareSeconds trage oricum, chiar daca nu e gata
+    private boolean aimEnabled = true;       // false = nu roti robotul, nu astepta aim-ul
+
     public ShotController(Localizer localizer, Flywheel flywheel, Transfer transfer, FlowerRamp ramp) {
         this.localizer = localizer;
         this.flywheel = flywheel;
@@ -70,7 +76,20 @@ public class ShotController {
     public double targetVelocity() { return params.velocity; }
 
     public void request() {
+        request(RobotConfig.PREPARE_TIMEOUT_SECONDS, RobotConfig.FEED_SECONDS, false, true);
+    }
+
+    /**
+     * Cere o tragere cu parametri proprii (folosit in autonomie).
+     * @param feedOnTimeout true = daca dupa prepareSeconds nu e gata, trage oricum
+     * @param aim           false = fara rotire/asteptare aim (robotul e deja orientat)
+     */
+    public void request(double prepareSeconds, double feedSeconds, boolean feedOnTimeout, boolean aim) {
         if (state != State.IDLE) return;
+        this.prepareSeconds = prepareSeconds;
+        this.feedSeconds = feedSeconds;
+        this.feedOnTimeout = feedOnTimeout;
+        this.aimEnabled = aim;
         if (RobotConfig.RAMP_STOW_ON_SHOT) ramp.stow();
         state = State.PREPARING;
         stateTimer.reset();
@@ -125,7 +144,7 @@ public class ShotController {
 
     public void update() {
         // --- geometrie (INCH)
-        if (localizer.isAvailable() && targetConfigured) {
+        if (localizer.isReady() && targetConfigured) {
             double dx = targetX - localizer.x();
             double dy = targetY - localizer.y();
             distance = Math.hypot(dx, dy);
@@ -134,14 +153,16 @@ public class ShotController {
             autoAim = true;
 
             // filtru exponential pe eroare, ca zgomotul Pinpoint-ului sa nu declanseze rotatia
-            double prev = filteredErr;
             if (!filterInit) {
                 filteredErr = aimError;
+                aimRate = 0.0;
                 filterInit = true;
             } else {
-                filteredErr += 0.5 * (aimError - filteredErr);
+                double prev = filteredErr;
+                filteredErr = AngleUnit.normalizeDegrees(
+                        filteredErr + 0.5 * AngleUnit.normalizeDegrees(aimError - filteredErr));
+                aimRate = AngleUnit.normalizeDegrees(filteredErr - prev);
             }
-            aimRate = filteredErr - prev;
         } else {
             distance = RobotConfig.DEFAULT_SHOT_DISTANCE_IN;
             aimError = 0.0;
@@ -164,25 +185,34 @@ public class ShotController {
                 break;
             }
             case PREPARING: {
-                turnControl = aimActive;
+                turnControl = aimActive && aimEnabled;
                 flywheel.spinUp(params.velocity);
 
-                if (!aimed) aimStableTimer.reset();
-                boolean aimOk = aimed && aimStableTimer.seconds() >= RobotConfig.AIM_STABLE_SECONDS;
+                boolean aimedNow = aimed || !aimEnabled;
+                if (!aimedNow) aimStableTimer.reset();
+                boolean aimOk = aimedNow && (!aimEnabled
+                        || aimStableTimer.seconds() >= RobotConfig.AIM_STABLE_SECONDS);
                 if (aimOk && flywheel.isReady()) {
                     lockedParams = params; // freeze valoarea
                     state = State.FEEDING;
                     stateTimer.reset();
-                } else if (stateTimer.seconds() > RobotConfig.PREPARE_TIMEOUT_SECONDS) {
-                    lastResult = "timeout (aim / flywheel)";
-                    enterIdle();
+                } else if (stateTimer.seconds() > prepareSeconds) {
+                    if (feedOnTimeout) {
+                        lastResult = "tras (timeout, fortat)";
+                        lockedParams = params;
+                        state = State.FEEDING;
+                        stateTimer.reset();
+                    } else {
+                        lastResult = "timeout (aim / flywheel)";
+                        enterIdle();
+                    }
                 }
                 break;
             }
             case FEEDING: {
-                turnControl = aimActive;
+                turnControl = aimActive && aimEnabled;
                 flywheel.spinUp(lockedParams.velocity);
-                if (stateTimer.seconds() >= RobotConfig.FEED_SECONDS) {
+                if (stateTimer.seconds() >= feedSeconds) {
                     state = State.RECOVERING;
                     stateTimer.reset();
                 }
