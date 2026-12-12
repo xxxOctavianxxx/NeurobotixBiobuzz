@@ -81,6 +81,7 @@ public final class RobotConfig {
     // AUTO-AIM
     // =====================================================================
     // 0 = fata, 180 = spate, 90 = st, -90 = dr
+
     public static final double SHOOTER_ANGLE_OFFSET_DEG = 180.0;   // era 0.0
     public static final double KD_AIM = 0.01;   // amortizare, creste daca depaseste tinta
     public static final double KP_AIM = 0.02;
@@ -89,8 +90,15 @@ public final class RobotConfig {
     public static final double AIM_TOLERANCE_DEG   = 1.5;
     public static final double AIM_STABLE_SECONDS  = 0.15;  // cd inainte de tragere
     public static final double MIN_AIM_DISTANCE_IN = 2.0;   // lim angle (~5 cm)
+    // Alimentare cu pauza: dupa fiecare minge flywheel-ul incetineste; transferul asteapta sa-si revina
+    public static final double FEED_PAUSE_DROP   = 100.0;  // ticks/s sub tinta => pauza (a iesit o minge)
+    public static final double FEED_RESUME_ERROR = 40.0;   // reporneste cand e din nou la +-40 de tinta
+    public static final double FEED_MAX_FACTOR   = 2.5;    // tot feed-ul dureaza cel mult feedSeconds * 2.5
     // fara pinpoint (shoot and pray)
     public static final double DEFAULT_SHOT_DISTANCE_IN = 45.0; // ~114.3 cm
+    // Corectie de tintire: hood-ul trimite mingea spre STANGA => tintim mai la DREAPTA.
+    // Negativ = spre dreapta (sens orar, privind in directia tragerii), pozitiv = spre stanga.
+    public static final double AIM_BIAS_DEG = -10.0;
 
     // =====================================================================
     // INTAKE
@@ -103,6 +111,7 @@ public final class RobotConfig {
     // TRANSFER
     // =====================================================================
     public static final boolean TRANSFER_REVERSED      = true;
+    public static final double  TRANSFER_COLLECT_POWER = 0.5;   // cat rampa e jos (floare): mai incet, ca sa nu forteze gate-ul
     public static final double  TRANSFER_FEED_POWER    = 0.8;   // la tragere
     public static final double  TRANSFER_REVERSE_POWER = -0.8;  // la evacuare
     public static final double  TRANSFER_ASSIST_POWER  = 0.8;   // cu intake (R2), acelasi sens ca la tragere
@@ -113,13 +122,17 @@ public final class RobotConfig {
     public static final boolean STOPPER_REVERSED   = false;
     public static final double  STOPPER_CLOSED_POS = 0.825;   // blochează
     public static final double  STOPPER_OPEN_POS   = 0.460;   // lasă să treacă, spre spate
+    // inainte de urmatoarea minge, viteza flywheel-ului trebuie sa stea stabila atat
+    public static final double FEED_RESUME_STABLE_SECONDS  = 0.1;
+    public static final double FEED_MIN_PAUSE_SECONDS      = 0.0;   // TeleOp: pauza minima intre mingi
+    public static final double AUTO_FEED_MIN_PAUSE_SECONDS = 0.8;   // autonomie: e timp, deci pauza mai lunga
 
     // =====================================================================
     // FLYWHEEL (control pe viteza, PID + feedforward)
     // =====================================================================
     public static final boolean FLYWHEEL_REVERSED = false;
     public static final double  FLYWHEEL_KF = 0.000255;
-    public static final double  FLYWHEEL_KP = 0.0008;
+    public static final double  FLYWHEEL_KP = 0.0010;
     public static final double  FLYWHEEL_KI = 0.0;
     public static final double  FLYWHEEL_KD = 0.0;
     public static final double  FLYWHEEL_I_MAX = 0.3;
@@ -128,6 +141,10 @@ public final class RobotConfig {
     public static final double  FLYWHEEL_STABLE_SECONDS = 0.2;
     public static final double  FLYWHEEL_RETARGET_TOLERANCE = 50.0;
     public static final double  FLYWHEEL_NOMINAL_VOLTAGE = 12.5;   // tensiunea la care s-a reglat FLYWHEEL_KF
+    public static final double  TRANSFER_INTAKE_POWER   = 0.3;   // cu L2 (intake): transferul trage usor bilele
+    public static final double  TRANSFER_SHOOT_POWER    = 1.0;   // tracking + R2 = tragere manuala
+    public static final boolean SHOOT_WAIT_FOR_FLYWHEEL = true;  // la tragere, impinge doar cand flywheel-ul e la viteza
+    public static final boolean FLYWHEEL_ALWAYS_AT_SPEED = true;  // fara viteza de repaus: mereu la viteza din ShotTable
     // =====================================================================
     // HOOD
     // =====================================================================
@@ -153,6 +170,8 @@ public final class RobotConfig {
     public static final double PREPARE_TIMEOUT_SECONDS = 3.5;  // delta t gen
     public static final double FEED_SECONDS            = 1.5;  // el feedo transfer
     public static final double RECOVER_SECONDS         = 0.3;
+    public static final double AUTO2_BACKOFF_IN = 6.0;   // cat se retrage din floare (nu pana la punctul de apropiere)
+
     // true dupa ce fac tabelul
     public static final boolean SHOT_TABLE_CALIBRATED  = true;
 
@@ -185,10 +204,25 @@ public final class RobotConfig {
     public static final double AUTO_COLLECT_TIMEOUT_SECONDS = 5.0;   // daca se blocheaza in floare, nu mai asteapta
     public static final double AUTO_RAM_POWER               = 0.5;   // impingere in fata, fara controler, dupa ce ajunge
     public static final double AUTO_RAM_SECONDS             = 0.4;
+    // Start: fata e lipita de perete => intai se departeaza (inapoi), abia apoi se roteste spre cos
+    public static final double AUTO_PULL_OFF_IN = 4.0;
+
+    // ---------------- AUTONOMIE 2 (doua flori)
+    // punct intermediar dupa floarea 1, inainte de punctul de tragere (ocoleste cosurile)
+    public static final double AUTO2_VIA_X = -26.0, AUTO2_VIA_Y = 9.0, AUTO2_VIA_H = 90.0;
+    public static final int    AUTO2_SHOOT_TARGET_INDEX = 0;   // din punctul de la mijloc se trage in cosul de jos
+    public static final double AUTO2_SHOOT_X = -54.0, AUTO2_SHOOT_Y = -7.2, AUTO2_SHOOT_H = -108.0;   // H include AIM_BIAS
+    public static final double AUTO2_FLOWER_APPROACH_X = -40.0, AUTO2_FLOWER_APPROACH_Y = -4.0, AUTO2_FLOWER_APPROACH_H = -90.0;
+    public static final double AUTO2_FLOWER_COLLECT_X  = -40.0, AUTO2_FLOWER_COLLECT_Y  = -8.6, AUTO2_FLOWER_COLLECT_H  = -90.0;
+    public static final double AUTO2_WAYPOINT1_X = -23.0, AUTO2_WAYPOINT1_Y = 38.0, AUTO2_WAYPOINT1_H = -90.0;
+    public static final double AUTO2_WAYPOINT2_X =  -3.0, AUTO2_WAYPOINT2_Y = 37.0, AUTO2_WAYPOINT2_H = -90.0;
+    public static final double AUTO2_PARK_X = -3.0, AUTO2_PARK_Y = 16.0, AUTO2_PARK_H = -90.0;
+    public static final double AUTO2_WIGGLE_SECONDS  = 1.5;    // mai scurt: are doua flori de facut
+    public static final double AUTO2_PARK_BY_SECONDS = 26.0;
 
     // Tragere in autonomie
     public static final double  AUTO_PREPARE_SECONDS      = 3.0;   // asteapta flywheel-ul sa ajunga la viteza; dupa atat trage oricum
-    public static final double  AUTO_FEED_SECONDS         = 4.0;   // cat merge transferul ca sa duca toate cele 4 bile la flywheel
+    public static final double  AUTO_FEED_SECONDS         = 2.0;   // cat merge transferul ca sa duca toate cele 4 bile la flywheel
     public static final boolean AUTO_INTAKE_WHILE_FEEDING = true;  // intake-ul impinge si el ultima bila spre transfer
 
     // Parcare (rampa sus). Heading 90 = intake-ul in sus, tureta in jos (la fel ca la start)
@@ -201,6 +235,12 @@ public final class RobotConfig {
     public static final double  AUTO_PARK_BY_SECONDS       = 22.0;  // dupa atatea secunde lasa tot si mergi la parcare
 
     // Controlerul de pozitie (in INCH)
+
+    // Mentinere heading: cand stick-ul drept e liber, robotul isi tine unghiul (contra rotirii la strafe)
+    public static final double HEADING_HOLD_KP    = 0.02;   // putere per grad
+    public static final double HEADING_HOLD_MAX   = 0.3;
+    public static final double HEADING_HOLD_DELAY = 0.25;   // s dupa ce lasi stick-ul, se fixeaza unghiul
+    public static final double TURN_DEADBAND      = 0.05;
     public static final double KP_DRIVE        = 0.08;  // rescalat pt inch (0.05 in cm ~= 0.12 in inch)
     public static final double KP_TURN         = 0.03;
     public static final double MAX_DRIVE_POWER = 0.4;

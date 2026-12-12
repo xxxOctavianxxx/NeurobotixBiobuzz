@@ -17,8 +17,8 @@ public final class ShotTable {
     // { distanta (INCH), viteza flywheel (ticks/s) }. Distantele in ordine crescatoare.
     private static final double[][] DATA = {
             { 31.5, 2600.0 },   // ~80 cm
-            { 42.0, 2800.0 },   // ~120 cm
-            { 59.1, 3000.0 },   // ~150 cm
+            { 42.0, 2750.0 },   // ~120 cm
+            { 59.1, 2925.0 },   // ~150 cm
             { 90.6, 4000.0 },   // ~230 cm
     };
 
